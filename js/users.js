@@ -134,6 +134,6 @@ $.addEventListener("submit",e=>{
   e.preventDefault();
   const u=(document.getElementById("lg_u").value||"").trim().toLowerCase().split("@")[0],p=document.getElementById("lg_p").value,err=document.getElementById("lgerr");
   lgU=u;
-  if(!u||!p){err.textContent="İstifadəçi adı və parolu daxil edin";return;}
+  if(!u||!p){err.textContent=trs("İstifadəçi adı və parolu daxil edin");return;}
   loginWith(u,p,document.getElementById("lg_go"),"lgerr");
 });
