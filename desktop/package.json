@@ -1,0 +1,57 @@
+{
+  "name": "telimci-kabineti-desktop",
+  "productName": "Təlimçi Kabineti",
+  "version": "1.0.0",
+  "description": "Təlimçi Kabineti — Windows desktop tətbiqi",
+  "author": "Trainer's Project",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "az.trainers.kabineti",
+    "productName": "Təlimçi Kabineti",
+    "artifactName": "Telimci-Kabineti-Setup-${version}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "offline.html",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Təlimçi Kabineti",
+      "runAfterFinish": true
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "MuradAhmadaliyev94",
+        "repo": "Trainer-s-Project"
+      }
+    ]
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  }
+}
