@@ -8,7 +8,7 @@ const D=id=>docs[id]||{data:{}};
 const list=(id,k)=>(D(id).data||{})[k]||[];
 const cnt=id=>S.reduce((n,s)=>n+list(id,s[0]).length,0);
 const ini=n=>n[0];
-const fd=d=>d?d.split("-").reverse().join("."):"";
+const fd=d=>d?esc(String(d).split("-").reverse().join(".")):"";
 
 async function save(id,data){
   docs[id]={data};
@@ -105,13 +105,13 @@ function deleteBrand(m2,dp,b){const data={...(D(m2).data||{})},m=vbmat(data);m[d
 function vpanel(){const L=list(me,"vendor"),vb=(D(me).data||{}).vb||{};if(vs)return vdiary(L,vs);
  const old=L.filter(e=>!e.brand);
  return `<div class="vw">${VD.map(d=>{const bs=vbl(D(me).data||{},d[0]);return `<div class="vd ${d[0]}"><div class="vh"><div><h3>${d[1]} şöbəsi</h3><small>${d[2]}</small></div><button class="btn g" data-vnew="${d[0]}">+ Brend</button></div><div class="vg2">${bs.map(b=>{const n=L.filter(e=>e.dept===d[0]&&e.brand===b),pc=n.reduce((t,e)=>t+(+e.say||0),0);return `<div class="btw"><button class="bt" data-vd="${d[0]}" data-vbr="${esc(b)}"><span class="wm" style="color:${bcol(b)}">${esc(b)}</span><small>${n.length} təlim · ${pc} iştirakçı</small></button><span class="bta"><button class="bti" data-vbe="${d[0]}" data-vbn="${esc(b)}" title="Redaktə et">${ic("edit")}</button><button class="bti dl" data-vbd="${d[0]}" data-vbn="${esc(b)}" title="Sil">✕</button></span></div>`}).join("")}</div></div>`}).join("")}</div>
- ${old.length?`<div class="panel" style="margin-top:16px"><h3 style="margin-top:0">Əvvəlki qeydlər (brendsiz)</h3>${old.map(e=>`<div class="row"><div><b>${esc(e.ad||"")}</b><br><small>${fd(e.d1)}</small>${e.q?`<div>${esc(e.q)}</div>`:""}</div><button class="x" data-vdel="${e.id}" title="Sil">✕</button></div>`).join("")}</div>`:""}`}
+ ${old.length?`<div class="panel" style="margin-top:16px"><h3 style="margin-top:0">Əvvəlki qeydlər (brendsiz)</h3>${old.map(e=>`<div class="row"><div><b>${esc(e.ad||"")}</b><br><small>${fd(e.d1)}</small>${e.q?`<div>${esc(e.q)}</div>`:""}</div><button class="x" data-vdel="${esc(e.id)}" title="Sil">✕</button></div>`).join("")}</div>`:""}`}
 function vdiary(L,v){const dn=(VD.find(x=>x[0]===v.dept)||[])[1]||"",it=L.filter(e=>e.dept===v.dept&&e.brand===v.brand).sort((a,b)=>(b.d1||"").localeCompare(a.d1||"")),E=ve&&it.find(x=>x.id===ve)||null,tot=it.reduce((t,e)=>t+(+e.say||0),0);
  return `<div class="panel"><div class="top" style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="wm big pill" style="color:${bcol(v.brand)}">${esc(v.brand)}</span><span class="badge">${dn} şöbəsi</span></div><button class="btn g" id="vback">← Brendlərə qayıt</button></div>
  <h3 style="margin:0 0 4px">Vendor gündəliyi</h3><p style="margin:0 0 14px;color:var(--mu)">Təlim sayı: <b style="color:var(--tx)">${it.length}</b> · Ümumi iştirakçı: <b style="color:var(--tx)">${tot}</b></p>
- <div class="form"><div><label>Təlim günü</label>${DS("v_d",E?E.d1:new Date().toISOString().slice(0,10))}</div><div><label>Təlim iştirakçılarının sayı</label><input id="v_c" type="number" min="0" value="${E&&E.say!=null?E.say:""}"></div><div class="w"><label>Qeyd (istəyə bağlı)</label><textarea id="v_q" rows="2">${esc(E?E.q||"":"")}</textarea></div></div>
+ <div class="form"><div><label>Təlim günü</label>${DS("v_d",E?E.d1:todayIso())}</div><div><label>Təlim iştirakçılarının sayı</label><input id="v_c" type="number" min="0" value="${E&&E.say!=null?E.say:""}"></div><div class="w"><label>Qeyd (istəyə bağlı)</label><textarea id="v_q" rows="2">${esc(E?E.q||"":"")}</textarea></div></div>
  <button class="btn" id="vadd">${E?"Yadda saxla":"+ Gündəliyə əlavə et"}</button>${E?` <button class="btn g" id="vcancel">Ləğv et</button>`:""}
- <div style="margin-top:14px">${it.length?it.map(e=>`<div class="row"><div class="dt"><b>${(e.d1||"").slice(8,10)||"–"}</b><small>${mab(e.d1)}</small></div><div><b>${fd(e.d1)}</b><br><small>İştirakçı sayı: <b>${e.say!=null?e.say:"–"}</b></small>${e.q?`<div>${esc(e.q)}</div>`:""}</div><button class="x" data-vedit="${e.id}" title="Redaktə et">${ic("edit")}</button><button class="x" data-vdel="${e.id}" title="Sil">✕</button></div>`).join(""):`<div class="empty">Bu brend üçün hələ təlim qeyd edilməyib.</div>`}</div></div>`}
+ <div style="margin-top:14px">${it.length?it.map(e=>`<div class="row"><div class="dt"><b>${(e.d1||"").slice(8,10)||"–"}</b><small>${mab(e.d1)}</small></div><div><b>${fd(e.d1)}</b><br><small>İştirakçı sayı: <b>${e.say!=null?esc(e.say):"–"}</b></small>${e.q?`<div>${esc(e.q)}</div>`:""}</div><button class="x" data-vedit="${esc(e.id)}" title="Redaktə et">${ic("edit")}</button><button class="x" data-vdel="${esc(e.id)}" title="Sil">✕</button></div>`).join(""):`<div class="empty">Bu brend üçün hələ təlim qeyd edilməyib.</div>`}</div></div>`}
 function todayIso(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 IC.door=`<path d="M3 21h18M6 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M16 7h2a1 1 0 0 1 1 1v13M12.5 12v.01"/>`;
 IC.dot=`<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>`;
@@ -124,7 +124,7 @@ const bnum=k=>BK.filter(b=>RG[k].some(r=>r[0]===b.room)&&b.date>=todayIso()).len
 const rico=on=>`<svg viewBox="0 0 64 64" class="aic"><defs><linearGradient id="${on?"agr":"agg"}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${on?"#ff6b60":"#5ee07a"}"/><stop offset="1" stop-color="${on?"#ff3b30":"#28b94a"}"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="15" fill="url(#${on?"agr":"agg"})"/>${on?`<rect x="19" y="29" width="26" height="19" rx="5" fill="#fff"/><path d="M24 29v-5a8 8 0 0 1 16 0v5" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/>`:`<path d="M19 33l9 9 17-20" stroke="#fff" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}</svg>`;
 function rcards(kind){return RG[kind].map(r=>{const all=BK.filter(b=>b.room===r[0]).sort((a,b)=>(a.date+a.from).localeCompare(b.date+b.from)),day=all.filter(b=>b.date===bd),on=day.length>0,fut=all.filter(b=>b.date>=todayIso());
  const pop=RS0[r[0]]!==undefined&&RS0[r[0]]!==on;RS0[r[0]]=on;
- const row=(b,full)=>`<div class="bi"><b>${full?fd(b.date)+" · ":""}${b.from}–${b.to}</b> · ${esc(((info(b.by)||[])[1])||"")}${b.topic?` <small>${esc(b.topic)}</small>`:""}${admin||b.by===who?` <button class="x" data-bdel="${esc(b.id)}" title="Bronu ləğv et">✕</button>`:""}</div>`;
+ const row=(b,full)=>`<div class="bi"><b>${full?fd(b.date)+" · ":""}${esc(b.from)}–${esc(b.to)}</b> · ${esc(((info(b.by)||[])[1])||"")}${b.topic?` <small>${esc(b.topic)}</small>`:""}${admin||b.by===who?` <button class="x" data-bdel="${esc(b.id)}" title="Bronu ləğv et">✕</button>`:""}</div>`;
  return `<div class="rc ${on?"busy":"free"}"><span class="aw ${on?"b":"f"}${pop?" pop":""}">${rico(on)}</span><div class="rn">${r[1]}${kind==="rooms"?"<small>nömrəli otaq</small>":""}</div><div class="rs ${on?"b":"f"}">${on?"Bron olunub":"Boşdur"}</div>
  <div class="bl">${day.length?day.map(b=>row(b,false)).join(""):`<small style="color:var(--mu)">${fd(bd)} tarixində boşdur</small>`}</div>
  <button class="btn" data-book="${r[0]}">Bron et</button>
@@ -242,7 +242,7 @@ async function kupload(k,file){if(!file)return;const ext=(file.name.split(".").p
  try{const buf=await file.arrayBuffer(),b64=kb64(new Uint8Array(buf));let prev=null;try{prev=kfit(ext==="xlsx"?await parseXlsx(buf):await parseDocx(buf));}catch(e){prev=null;}
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5),CH=150000,n=Math.max(1,Math.ceil(b64.length/CH));
   for(let i=0;i<n;i++)await db.doc("katchunks/"+id+"_"+i).set({d:b64.slice(i*CH,(i+1)*CH)});
-  const meta={dept:k,name:file.name,ext,size:file.size,by:who,ts:Date.now(),n,prev:prev||null};
+  const meta={dept:k,name:file.name,ext,size:file.size,by:who,ts:Date.now(),n,prev:prev?JSON.stringify(prev):null};
   await db.doc("katfiles/"+id).set(meta);KF=[...KF.filter(x=>x.id!==id),{id,...meta}];toast("Fayl əlavə edildi.");
  }catch(e){toast("Fayl yüklənmədi: "+(e.message||e));}
  kBusy=null;render();}
@@ -253,11 +253,12 @@ async function kdl(id){const f=KF.find(x=>x.id===id);if(!f||!db)return;
  }catch(e){if(!e||e.code!=="declined")toast("Yükləmə alınmadı: "+((e&&e.message)||e));}}
 const kfile=f=>{const by=info(f.by),dt=new Date(f.ts||0),p2=n=>String(n).padStart(2,"0"),ds=p2(dt.getDate())+"."+p2(dt.getMonth()+1)+"."+dt.getFullYear();
  return `<div class="kf"><span class="fty ${esc(f.ext)}">${esc((f.ext||"").toUpperCase())}</span><div class="kfi"><b>${esc(f.name)}</b><small>${Math.max(1,Math.round((f.size||0)/1024))} KB · ${ds}${by?" · "+esc(by[1].split(" ")[0]):""}</small></div><button class="btn g" data-kview="${esc(f.id)}">Bax</button><button class="btn g" data-kdl="${esc(f.id)}">Yüklə</button>${canUp(f.dept)?`<button class="x" data-kdel="${esc(f.id)}" title="Sil">✕</button>`:""}</div>`};
-function kdept(d){const k=d[0],fs=KF.filter(f=>f.dept===k).sort((a,b)=>(b.ts||0)-(a.ts||0)),r=info(d[2]);
+function kdept(d){const k=d[0],fs=KF.filter(f=>f.dept===k).sort((a,b)=>(b.ts||0)-(a.ts||0)),r=info(d[2])||[d[2],(PROFILES[d[2]]||{}).name||"—"];
  return `<div class="kd" style="--k1:${d[3]};--k2:${d[4]}"><div class="kh"><div class="kt"><h3>${d[1]}</h3><div class="kr">${avc(d[2],"width:42px;height:42px;margin:0;flex:none")}<span><small>Məsul şəxs</small><b>${esc(r[1])}</b></span></div></div>
  ${canUp(k)?`<label class="btn kup">${kBusy===k?"Yüklənir…":"+ Fayl əlavə et"}<input type="file" data-kf="${k}" accept=".xlsx,.docx" hidden></label>`:`<small class="kn">Fayl əlavə etmək yalnız məsul şəxsin hüququdur</small>`}</div>
  <div>${fs.length?fs.map(kfile).join(""):`<div class="empty" style="padding:16px 0">Hələ fayl əlavə edilməyib.</div>`}</div></div>`}
-function kmodal(){const f=KF.find(x=>x.id===kPrev.id);if(!f)return"";const p=f.prev;let body;
+const prevOf=v=>{if(typeof v!=="string")return v||null;try{return JSON.parse(v)}catch(e){return null}};
+function kmodal(){const f=KF.find(x=>x.id===kPrev.id);if(!f)return"";const p=prevOf(f.prev);let body;
  if(!p)body=`<div class="empty">Bu fayl üçün önizləmə mümkün deyil. Yüklə düyməsi ilə açın.</div>`;
  else if(p.sheets){const sh=p.sheets[kPrev.si||0]||p.sheets[0]||{rows:[],name:""};body=`${p.sheets.length>1?`<div class="tabs">${p.sheets.map((x,i)=>`<button class="tab ${i===(kPrev.si||0)?"on":""}" data-ksh="${i}">${esc(x.name)}</button>`).join("")}</div>`:""}<div class="scroll"><table class="kt2">${sh.rows.map((r,ri)=>`<tr>${r.map(c=>ri===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>${sh.cut?`<small style="color:var(--mu)">Cədvəl qısaldılıb, tam versiya üçün faylı yükləyin.</small>`:""}`;}
  else body=(p.blocks||[]).map(b=>b.t==="p"?`<p>${esc(b.s)}</p>`:`<div class="scroll"><table class="kt2">${b.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`).join("");
@@ -303,12 +304,12 @@ async function dvupload(){const f=dvForm;if(!f||dvBusy)return;const title=(f.t||
  try{const buf=await file.arrayBuffer(),b64=kb64(new Uint8Array(buf));let prev=null;try{prev=dvfit(ext==="xlsx"?await parseXlsx(buf):ext==="docx"?await parseDocx(buf):ext==="pptx"?await parsePptx(buf):null);}catch(e){prev=null;}
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5),CH=150000,n=Math.max(1,Math.ceil(b64.length/CH));
   for(let i=0;i<n;i++){await db.doc("veschunks/"+id+"_"+i).set({d:b64.slice(i*CH,(i+1)*CH)});if(pg)pg.textContent=Math.round((i+1)/n*100)+"%";}
-  const meta={title,desc:(f.d||"").trim(),dept:f.dept,fname:file.name,ext,size:file.size,by:who,ts:Date.now(),n,prev:prev||null};
+  const meta={title,desc:(f.d||"").trim(),dept:f.dept,fname:file.name,ext,size:file.size,by:who,ts:Date.now(),n,prev:prev?JSON.stringify(prev):null};
   await db.doc("vesdocs/"+id).set(meta);DVS=[...DVS.filter(x=>x.id!==id),{id,...meta}];dvForm=null;dvFile=null;toast("Dərs vəsaiti əlavə edildi.");
  }catch(e){toast("Yükləmə alınmadı: "+((e&&e.message)||e));}
  dvBusy=false;render();}
 function dvformh(){const f=dvForm;return `<div class="modal" id="dvov"><div class="mb dvmb"><h3 style="margin:0">Yeni dərs vəsaiti</h3><span class="badge" style="margin:6px 0 10px;display:inline-block">${esc(DVN[f.dept]||"")}</span><label>Dərs vəsaitinin adı</label><input id="dv_t" maxlength="120" value="${esc(f.t||"")}"><label>Açıqlama</label><textarea id="dv_d" rows="3" maxlength="600">${esc(f.d||"")}</textarea><label>Fayl</label><label class="dvfile"><input type="file" id="dv_f" accept=".pdf,.docx,.xlsx,.pptx" hidden><span id="dv_fn">${dvFile?esc(dvFile.name)+" · "+dvsize(dvFile.size):"Fayl seçin (PDF, Word, Excel, PowerPoint)"}</span></label><small class="dvhint">Maksimum 5 MB. Köhnə .doc, .xls, .ppt formatlarını yenisi (.docx, .xlsx, .pptx) kimi saxlayın.</small><div class="dvbtns"><button class="btn" id="dvsave">${dvBusy?"Yüklənir…":"Əlavə et"}</button><button class="btn g" id="dvcancel">Ləğv et</button><span id="dvpg" class="dvpg"></span></div></div></div>`}
-function dvmodal(){const m=DVS.find(x=>x.id===dvPrev.id);if(!m)return"";const p=m.prev;let body;
+function dvmodal(){const m=DVS.find(x=>x.id===dvPrev.id);if(!m)return"";const p=prevOf(m.prev);let body;
  if(m.ext==="pdf")body=dvPrev.loading?`<div class="empty">Yüklənir…</div>`:dvPrev.url?`<object class="dvpdf" data="${dvPrev.url}" type="application/pdf"><div class="empty">PDF önizləməsi bu mühitdə açılmadı. Yüklə düyməsindən istifadə edin.</div></object><small class="dvhint">PDF görünmürsə Yüklə düyməsi ilə faylı açın.</small>`:`<div class="empty">PDF önizləməsi mümkün olmadı. Yüklə düyməsindən istifadə edin.</div>`;
  else if(!p)body=`<div class="empty">Bu fayl üçün önizləmə mümkün deyil. Yüklə düyməsi ilə açın.</div>`;
  else if(p.sheets){const sh=p.sheets[dvPrev.si||0]||p.sheets[0]||{rows:[]};body=`${p.sheets.length>1?`<div class="tabs">${p.sheets.map((x,i)=>`<button class="tab ${i===(dvPrev.si||0)?"on":""}" data-dvsh="${i}">${esc(x.name)}</button>`).join("")}</div>`:""}<div class="scroll"><table class="kt2">${sh.rows.map((r,ri)=>`<tr>${r.map(c=>ri===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>${sh.cut?`<small class="dvhint">Cədvəl qısaldılıb, tam versiya üçün faylı yükləyin.</small>`:""}`;}
@@ -346,7 +347,7 @@ const tm=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,"0"),t=p(d.getHours
 const chatBanner=()=>`<div class="rb" data-chat style="background:linear-gradient(120deg,#0b0f1f,#9d174d)"><div><b>${ic("msg")}Mesajlar</b><br><small>Təlimçilərlə yazışın və kimin onlayn olduğunu görün</small></div><span class="btn">Aç →</span></div>`;
 function clist(){const ub=p=>{const n=un(p);return n?`<span class="ub">${n}</span>`:""};
  return `<button class="ci ${peer==="all"?"on":""}" data-peer="all"><div class="gi">${ic("users")}</div><span><b>Hamı</b><small style="color:var(--mu)">Ümumi söhbət</small></span>${ub("all")}</button>`+T.filter(t=>t[0]!==who).map(t=>`<button class="ci ${peer===t[0]?"on":""}" data-peer="${t[0]}">${avc(t[0],"width:42px;height:42px;margin:0;flex:none")}<span><b>${esc(t[1])}</b>${st(t[0])}</span>${ub(t[0])}</button>`).join("")}
-function chead(){return peer==="all"?`<div class="gi">${ic("users")}</div><div><b>Hamı (ümumi söhbət)</b><br><small style="color:var(--mu)">Bütün təlimçilər görür</small></div>`:`${avc(peer,"width:46px;height:46px;margin:0;flex:none")}<div><b>${esc(info(peer)[1])}</b><br>${st(peer)}</div>`}
+function chead(){return peer==="all"?`<div class="gi">${ic("users")}</div><div><b>Hamı (ümumi söhbət)</b><br><small style="color:var(--mu)">Bütün təlimçilər görür</small></div>`:`${avc(peer,"width:46px;height:46px;margin:0;flex:none")}<div><b>${esc((info(peer)||[])[1]||(PROFILES[peer]||{}).name||"—")}</b><br>${st(peer)}</div>`}
 function thread(){const L=MS.filter(m=>peer==="all"?m.to==="all":((m.from===who&&m.to===peer)||(m.from===peer&&m.to===who))).sort((a,b)=>a.ts-b.ts);
  return L.length?L.map(m=>`<div class="bub ${m.from===who?"me":""}">${peer==="all"&&m.from!==who?`<div class="nm">${esc((info(m.from)||[])[1]||"")}</div>`:""}${esc(m.text)}<small>${tm(m.ts)}</small></div>`).join(""):`<div class="empty">Hələ mesaj yoxdur. İlk mesajı siz yazın.</div>`}
 function chat(){return `<div class="wrap"><div class="top"><h2 style="display:flex;align-items:center">${ic("msg")}Mesajlar</h2><button class="btn g" id="back">← Kabinetə qayıt</button></div>
@@ -361,7 +362,7 @@ async function sendMsg(){const i=document.getElementById("msg");if(!i)return;con
  MS=[...MS,{id,...m}];refreshChat();i.focus();
  try{if(db)await db.doc("messages/"+id).set(m);}catch(e){alert("Mesaj göndərilə bilmədi: "+(e.message||e));}}
 function room(){
- const today=new Date().toISOString().slice(0,10);
+ const today=todayIso();
  const L=meets.slice().sort((a,b)=>((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||"")));
  const pl=(c,u,n)=>`<a class="pl ${c}" href="${u}" target="_blank" rel="noopener">${ic("cam")}<span><b>${n}</b><small>Dərhal yeni görüş başlat</small></span></a>`;
  return `<div class="wrap"><div class="top"><h2 style="display:flex;align-items:center">${ic("online")}Görüş otağı</h2><button class="btn g" id="back">← Kabinetə qayıt</button></div>
@@ -373,7 +374,7 @@ function room(){
  <div class="form"><div><label>Dərsin mövzusu</label><input id="m_t"></div><div><label>Tarix</label>${DS("m_d",today)}</div><div><label>Saat</label><input id="m_h" type="time" value="10:00"></div>
  <div class="w" style="display:grid;grid-template-columns:1fr 2fr;gap:10px"><div><label>Platforma</label><select id="m_p"><option>Zoom</option><option>Google Meet</option><option>Microsoft Teams</option><option>Digər</option></select></div><div><label>Görüş linki</label><input id="m_l" placeholder="https://..."></div></div></div>
  <button class="btn" id="madd">Dərsi planlaşdır</button></div>
- <div class="panel"><h3 style="margin-top:0">Planlaşdırılmış dərslər</h3>${L.length?L.map(m=>`<div class="row">${avc(m.host,"width:44px;height:44px;margin:0;flex:none")}<div><b>${esc(m.title)}</b>${m.date===today?` <span class="badge">Bu gün</span>`:""}<br><small>${fd(m.date)} · ${esc(m.time)} · ${esc(m.plat)} · ${esc((info(m.host)||[])[1]||"")}</small></div><a class="btn" href="${esc(m.link)}" target="_blank" rel="noopener">Qoşul</a>${admin||m.host===me?`<button class="x" data-mdel="${esc(m.id)}" title="Sil">✕</button>`:""}</div>`).join(""):`<div class="empty">Hələ planlaşdırılmış dərs yoxdur.</div>`}</div></div></div>`;
+ <div class="panel"><h3 style="margin-top:0">Planlaşdırılmış dərslər</h3>${L.length?L.map(m=>`<div class="row">${avc(m.host,"width:44px;height:44px;margin:0;flex:none")}<div><b>${esc(m.title)}</b>${m.date===today?` <span class="badge">Bu gün</span>`:""}<br><small>${fd(m.date)} · ${esc(m.time)} · ${esc(m.plat)} · ${esc((info(m.host)||[])[1]||"")}</small></div><a class="btn" href="${esc(String(m.link||"").toLowerCase().startsWith("https://")?m.link:"#")}" target="_blank" rel="noopener">Qoşul</a>${admin||m.host===me?`<button class="x" data-mdel="${esc(m.id)}" title="Sil">✕</button>`:""}</div>`).join(""):`<div class="empty">Hələ planlaşdırılmış dərs yoxdur.</div>`}</div></div></div>`;
 }
 function homeOld(){
   return `<div class="hero"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
@@ -394,7 +395,7 @@ function cab(){
   <div class="form"><div><label>${s[3]}</label><input id="f_ad" value="${esc(E?E.ad:"")}"></div><div><label>Başlama tarixi</label>${DS("f_d1",E&&E.d1)}</div><div><label>Bitmə tarixi (istəyə bağlı)</label>${DS("f_d2",E&&E.d2)}</div>
   <div class="w"><label>Qeyd / nəticə</label><textarea id="f_q" rows="2">${esc(E?E.q:"")}</textarea></div></div>
   ${EZ?ezmap():""}<button class="btn" id="add">${E?"Yadda saxla":"+ Əlavə et"}</button>${E?` <button class="btn g" id="cancel">Ləğv et</button>`:""}
-  <div style="margin-top:14px">${items.length?items.slice().reverse().map(e=>`<div class="row"><div><b>${esc(e.ad)}</b><br><small>${fd(e.d1)}${e.d2?" – "+fd(e.d2):""}</small>${e.q?`<div>${esc(e.q)}</div>`:""}${e.rays&&e.rays.length?`<div style="margin-top:6px">${e.rays.map(r=>`<span class="chp g">${esc(r)}</span>`).join(" ")}</div>`:""}${TR?`<button class="btn g" data-ist="${e.id}" style="padding:5px 12px;font-size:13px;margin-top:6px">${ic("users")}Təlim iştirakçıları (${(e.ist||[]).length})</button>`:""}</div><button class="x" data-edit="${e.id}" title="Redaktə et">${ic("edit")}</button><button class="x" data-del="${e.id}" title="Sil">✕</button></div>`).join(""):`<div class="empty">Hələ qeyd yoxdur. Yuxarıdakı formadan əlavə edin.</div>`}</div></div>`}</div>`}</div>`;
+  <div style="margin-top:14px">${items.length?items.slice().reverse().map(e=>`<div class="row"><div><b>${esc(e.ad)}</b><br><small>${fd(e.d1)}${e.d2?" – "+fd(e.d2):""}</small>${e.q?`<div>${esc(e.q)}</div>`:""}${e.rays&&e.rays.length?`<div style="margin-top:6px">${e.rays.map(r=>`<span class="chp g">${esc(r)}</span>`).join(" ")}</div>`:""}${TR?`<button class="btn g" data-ist="${esc(e.id)}" style="padding:5px 12px;font-size:13px;margin-top:6px">${ic("users")}Təlim iştirakçıları (${(e.ist||[]).length})</button>`:""}</div><button class="x" data-edit="${esc(e.id)}" title="Redaktə et">${ic("edit")}</button><button class="x" data-del="${esc(e.id)}" title="Sil">✕</button></div>`).join(""):`<div class="empty">Hələ qeyd yoxdur. Yuxarıdakı formadan əlavə edin.</div>`}</div></div>`}</div>`}</div>`;
 }
 function adminView(){
   return `<div class="panel"><h3 style="margin-top:0">Bütün təlimçilər üzrə icmal</h3><div class="scroll"><table><tr><th>Təlimçi</th>${S.map(x=>`<th>${x[1]}</th>`).join("")}<th>Cəmi</th><th>Status</th><th>TOT</th><th>Reytinq</th><th>PIN</th></tr>
