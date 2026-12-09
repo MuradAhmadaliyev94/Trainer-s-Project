@@ -97,7 +97,7 @@ label{font-size:12px;color:var(--mu);display:block;margin-bottom:3px}
 .rb .ic{vertical-align:-3px}
 a.btn{text-decoration:none;display:inline-block}
 .sdiv{height:1px;background:var(--bd);margin:6px 4px}
-.side .tab.sp{padding:17px 14px;font-size:16px;font-weight:700;color:#fff;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,.2);margin-top:4px;min-height:auto}
+.side .tab.sp{padding:11px 12px;font-size:14px;font-weight:600;color:#fff;border-radius:13px;box-shadow:none;margin-top:0;min-height:auto}
 .side .tab.sp.rooms{background:linear-gradient(135deg,#5e5ce6,#bf5af2)}
 .side .tab.sp.red{background:linear-gradient(135deg,#ff453a,#ff9f0a)}
 .side .tab.sp.on{outline:3px solid color-mix(in srgb,var(--ac) 50%,transparent);outline-offset:2px}
@@ -254,8 +254,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--ac);outline-offs
 .mapc{border-radius:24px}
 .vd{border-radius:28px}
 .bt{border-radius:20px}
-.btn.g[data-room],.btn.g[data-chat],#pinb,#out{background:linear-gradient(135deg,#00d0ff,#0a6cff);color:#fff;border:0;text-shadow:0 0 8px rgba(255,255,255,.55);box-shadow:0 0 10px rgba(0,208,255,.75),0 0 26px rgba(10,108,255,.5);transition:box-shadow .25s,transform .15s,opacity .2s}
-.btn.g[data-room]:hover,.btn.g[data-chat]:hover,#pinb:hover,#out:hover{opacity:1;box-shadow:0 0 16px rgba(0,208,255,.95),0 0 42px rgba(10,108,255,.75);transform:translateY(-2px)}
+.btn.g[data-room],.btn.g[data-chat],.btn.g[data-photo],.btn.g[data-phdel],#pinb,#out{background:linear-gradient(135deg,#00d0ff,#0a6cff);color:#fff;border:0;text-shadow:0 0 8px rgba(255,255,255,.55);box-shadow:0 0 10px rgba(0,208,255,.75),0 0 26px rgba(10,108,255,.5);transition:box-shadow .25s,transform .15s,opacity .2s}
+.btn.g[data-room]:hover,.btn.g[data-chat]:hover,.btn.g[data-photo]:hover,.btn.g[data-phdel]:hover,#pinb:hover,#out:hover{opacity:1;box-shadow:0 0 16px rgba(0,208,255,.95),0 0 42px rgba(10,108,255,.75);transform:translateY(-2px)}
 .btn.g[data-room] .ic,.btn.g[data-chat] .ic{stroke:#fff}
 .aw{position:relative;display:inline-grid;color:#34c759}.aw.b{color:#ff3b30}
 .aw .aic{animation:aflt 3.2s ease-in-out infinite}
