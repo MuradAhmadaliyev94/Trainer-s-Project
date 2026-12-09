@@ -519,7 +519,9 @@ $.addEventListener("click",async e=>{
   else if(el=g("data-rg")){const nm=ITEMS[+el.dataset.rg][0];sel=sel.includes(nm)?sel.filter(x=>x!==nm):[...sel,nm];updMap();}
   else if(e.target.id==="cancel"){ed=null;sel=[];render();}
   else if(el=g("data-reset")){const rid=el.dataset.reset;if(typeof canManage==="function"&&canManage(PROFILES[rid]))ask(info(rid)[1]+" üçün yeni parol yaradılsın? Köhnə parol işləməyəcək.",()=>uReset(rid));else toast("Bu istifadəçinin parolunu sıfırlamaq icazəniz yoxdur.");}
-  else if(el=g("data-tab")){sec=el.dataset.tab;ed=null;pv=null;pe=null;dr=null;dirty=false;sel=[];vs=null;ve=null;bk=null;dvView="home";dvForm=null;dvFile=null;if(dvPrev)dvclose();render();}
+  else if(el=g("data-tab")){sec=el.dataset.tab;ed=null;pv=null;pe=null;dr=null;dirty=false;sel=[];vs=null;ve=null;bk=null;dvView="home";dvForm=null;dvFile=null;if(dvPrev)dvclose();render();
+    // Phones: the section grid sits above the content, so bring the chosen section into view.
+    if(window.matchMedia&&matchMedia("(max-width:800px)").matches){const c=document.querySelector(".lay>.side+*");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});}}
   else if(e.target.id==="pinb"){ask("Yeni parol (ən azı 6 simvol):",n=>{if(n&&n.length>=6){if(!fbAuth||!fbAuth.currentUser){toast("Sessiya bitib, yenidən daxil olun.");return;}fbAuth.currentUser.updatePassword(fbPass(n)).then(()=>toast("Parol dəyişdirildi")).catch(err=>toast(err&&err.code==="auth/requires-recent-login"?"Təhlükəsizlik üçün çıxıb yenidən daxil olun, sonra parolu dəyişin.":"Parol dəyişdirilmədi: "+((err&&err.message)||err)));}else toast("Parol ən azı 6 simvol olmalıdır.");},true);}
   else if(e.target.id==="add"){const ad=document.getElementById("f_ad").value.trim();
     if(!ad){document.getElementById("f_ad").focus();return;}
