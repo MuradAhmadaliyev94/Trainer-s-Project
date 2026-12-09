@@ -21,6 +21,7 @@ function loginHome(){
       <input id="lg_u" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="next" value="${esc(lgU)}">
       <label for="lg_p">Parol</label>
       <div class="lg-pw"><input id="lg_p" name="password" type="password" autocomplete="current-password" enterkeyhint="go"><button type="button" class="lg-eye" data-eye aria-label="Parolu göstər">${EYE}</button></div>
+      <label class="lg-rem"><input type="checkbox" id="lg_rem"${localStorage.getItem("tk_rem")==="0"?"":" checked"}><span>Məni xatırla</span></label>
       <div class="err" id="lgerr" role="alert"></div>
       <button class="btn lg-go" id="lg_go" type="submit">Daxil ol</button>
     </form>
