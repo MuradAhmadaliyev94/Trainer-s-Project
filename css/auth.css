@@ -25,6 +25,8 @@
 .lg-eye{position:absolute;right:4px;top:4px;width:42px;height:42px;border:0;border-radius:11px;background:none;color:var(--mu);cursor:pointer;display:grid;place-items:center}
 .lg-eye.on{color:var(--ac)}
 .lg-card .err{min-height:22px;margin-top:10px;text-align:center}
+.lg-card label.lg-rem{display:flex;align-items:center;gap:10px;margin:14px 2px 0;font-size:14px;font-weight:500;color:var(--mu);cursor:pointer;user-select:none}
+.lg-card .lg-rem input{width:20px;height:20px;padding:0;margin:0;border-radius:6px;accent-color:#0a84ff;flex:none;cursor:pointer}
 .lg-go{width:100%;height:52px;margin-top:6px;font-size:17px;font-weight:600;border-radius:16px}
 .lg-go:disabled{opacity:.6;cursor:wait}
 .lg-note{margin:18px 0 0;font-size:13px;color:var(--mu)}

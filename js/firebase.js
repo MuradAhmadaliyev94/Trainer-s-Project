@@ -8,7 +8,7 @@ try{
   firebase.initializeApp(window.APP_CONFIG.FIREBASE);
   fbAuth=firebase.auth();
   fbDb=firebase.firestore();
-  fbAuth.signOut().catch(()=>{});       // always start logged out (PIN screen is the entry point)
+  // No forced sign-out: a session saved with "Məni xatırla" is restored on load (see restoreSession in app.js).
 }catch(e){console.error("Firebase init failed",e);}
 
 // Replacement for claude.use("downloads")
