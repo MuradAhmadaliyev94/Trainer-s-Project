@@ -222,9 +222,6 @@ function spanel(){const sw=(k,t,d)=>`<div class="swr"><div><b>${t}</b><small>${d
  <div class="sc"><h4>${ic("moon")}Görünüş</h4><p class="sd">Gecə rejimində interfeysin rəngləri tündləşir. Gündüz rejimi mövcud görünüşü saxlayır. Avtomatik cihazın ayarına uyğun olur.</p><div class="seg">${th("light","mez","Gündüz")}${th("dark","moon","Gecə")}${th("auto","online","Avtomatik")}</div></div>
  <div class="sc"><h4>${ic("volume")}Səs</h4>${sw("snd","Bildiriş səsi","Yeni mesaj və otaq bronu zamanı qısa ikon səsi çalınır")}<div class="swr" style="display:block"><b>Səs səviyyəsi</b><div class="vrow"><input id="vol" type="range" min="0" max="100" value="${SET.vol}"><span id="volv" style="min-width:44px;text-align:right">${SET.vol}%</span></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px"><button class="btn g" data-snd="msg">Mesaj səsini yoxla</button><button class="btn g" data-snd="book">Bron səsini yoxla</button></div>${sw("vib","Titrəmə","Telefonda bildiriş gələndə titrəsin")}</div>
  <div class="sc"><h4>${ic("bell")}Bildirişlər</h4>${sw("nMsg","Yeni mesaj gələndə","Başqa təlimçi sizə və ya ümumi söhbətə yazanda")}${sw("nBook","Otaq bron ediləndə","Başqa təlimçi təlim və ya RED otağı bron edəndə")}<div class="swr"><div><b>Telefon bildirişlərinə icazə ver</b><small>İcazə vəziyyəti: ${perm}</small></div><button class="btn" data-perm="1">İcazə ver</button></div><p class="sd" style="margin:12px 0 0">Bildirişlər yalnız yeni mesaj və otaq bronu üçün göndərilir. Səhifə açıq olduqda (arxa planda da) səs, titrəmə və bildiriş göstərilir.</p></div></div>`}
-const KD=[["dig","Rəqəmsal şöbəsi","t5","#5e5ce6","#bf5af2"],["mis","Məişət şöbəsi","t6","#ff9f0a","#ff375f"],["meb","Mebel-tekstil şöbəsi","t7","#30d158","#0a84ff"]];
-let KF=[],kPrev=null,kBusy=null;
-const canUp=d=>admin||who===(KD.find(x=>x[0]===d)||[])[2];
 const kb64=u=>{let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 async function inflate(d){const st=new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return new Uint8Array(await new Response(st).arrayBuffer());}
 async function unzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("zip");
@@ -255,38 +252,7 @@ async function parseDocx(buf){const z=await unzip(buf),x=await ztxt(z,"word/docu
   else if(n.localName==="tbl"){const rows=[...n.children].filter(c=>c.localName==="tr").slice(0,100).map(tr=>[...tr.children].filter(c=>c.localName==="tc").map(tc=>[...tc.querySelectorAll("p")].map(ptxt).join(" ").slice(0,80)));blocks.push({t:"tbl",rows});}}
  return {blocks};}
 function kfit(pv){if(!pv)return pv;let g=0;while(JSON.stringify(pv).length>190000&&g++<12){if(pv.sheets)pv.sheets.forEach(s=>{s.rows=s.rows.slice(0,Math.max(5,Math.floor(s.rows.length*.7)));s.cut=true;});else pv.blocks=pv.blocks.slice(0,Math.max(5,Math.floor(pv.blocks.length*.7)));}return pv;}
-async function kupload(k,file){if(!file)return;const ext=(file.name.split(".").pop()||"").toLowerCase();
- if(!["xlsx","docx"].includes(ext)){toast("Yalnız Excel (.xlsx) və Word (.docx) faylları əlavə edilə bilər.");return;}
- if(file.size>2*1024*1024){toast("Fayl 2 MB-dan böyükdür. Zəhmət olmasa daha kiçik fayl seçin.");return;}
- if(!db){toast("Ortaq bazaya qoşulmaq mümkün olmadı, fayl yadda saxlanmadı.");return;}
- kBusy=k;render();
- try{const buf=await file.arrayBuffer(),b64=kb64(new Uint8Array(buf));let prev=null;try{prev=kfit(ext==="xlsx"?await parseXlsx(buf):await parseDocx(buf));}catch(e){prev=null;}
-  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5),CH=150000,n=Math.max(1,Math.ceil(b64.length/CH));
-  for(let i=0;i<n;i++)await db.doc("katchunks/"+id+"_"+i).set({d:b64.slice(i*CH,(i+1)*CH)});
-  const meta={dept:k,name:file.name,ext,size:file.size,by:who,ts:Date.now(),n,prev:prev?JSON.stringify(prev):null};
-  await db.doc("katfiles/"+id).set(meta);KF=[...KF.filter(x=>x.id!==id),{id,...meta}];toast("Fayl əlavə edildi.");
- }catch(e){toast("Fayl yüklənmədi: "+(e.message||e));}
- kBusy=null;render();}
-async function kdl(id){const f=KF.find(x=>x.id===id);if(!f||!db)return;
- try{const parts=[];for(let i=0;i<(f.n||1);i++){const sn=await db.doc("katchunks/"+id+"_"+i).get();parts.push((sn.exists&&sn.data().d)||"");}
-  const bin=atob(parts.join("")),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-  saveFile(f.name,u);
- }catch(e){if(!e||e.code!=="declined")toast("Yükləmə alınmadı: "+((e&&e.message)||e));}}
-const kfile=f=>{const by=info(f.by),dt=new Date(f.ts||0),p2=n=>String(n).padStart(2,"0"),ds=p2(dt.getDate())+"."+p2(dt.getMonth()+1)+"."+dt.getFullYear();
- return `<div class="kf"><span class="fty ${esc(f.ext)}">${esc((f.ext||"").toUpperCase())}</span><div class="kfi"><b>${esc(f.name)}</b><small>${Math.max(1,Math.round((f.size||0)/1024))} KB · ${ds}${by?" · "+esc(by[1].split(" ")[0]):""}</small></div><button class="btn g" data-kview="${esc(f.id)}">Bax</button><button class="btn g" data-kdl="${esc(f.id)}">Yüklə</button>${canUp(f.dept)?`<button class="x" data-kdel="${esc(f.id)}" title="Sil">✕</button>`:""}</div>`};
-function kdept(d){const k=d[0],fs=KF.filter(f=>f.dept===k).sort((a,b)=>(b.ts||0)-(a.ts||0)),r=info(d[2])||[d[2],(PROFILES[d[2]]||{}).name||"—"];
- return `<div class="kd" style="--k1:${d[3]};--k2:${d[4]}"><div class="kh"><div class="kt"><h3>${d[1]}</h3><div class="kr">${avc(d[2],"width:42px;height:42px;margin:0;flex:none")}<span><small>Məsul şəxs</small><b>${esc(r[1])}</b></span></div></div>
- ${canUp(k)?`<label class="btn kup">${kBusy===k?"Yüklənir…":"+ Fayl əlavə et"}<input type="file" data-kf="${k}" accept=".xlsx,.docx" hidden></label>`:`<small class="kn">Fayl əlavə etmək yalnız məsul şəxsin hüququdur</small>`}</div>
- <div>${fs.length?fs.map(kfile).join(""):`<div class="empty" style="padding:16px 0">Hələ fayl əlavə edilməyib.</div>`}</div></div>`}
 const prevOf=v=>{if(typeof v!=="string")return v||null;try{return JSON.parse(v)}catch(e){return null}};
-function kmodal(){const f=KF.find(x=>x.id===kPrev.id);if(!f)return"";const p=prevOf(f.prev);let body;
- if(!p)body=`<div class="empty">Bu fayl üçün önizləmə mümkün deyil. Yüklə düyməsi ilə açın.</div>`;
- else if(p.sheets){const sh=p.sheets[kPrev.si||0]||p.sheets[0]||{rows:[],name:""};body=`${p.sheets.length>1?`<div class="tabs">${p.sheets.map((x,i)=>`<button class="tab ${i===(kPrev.si||0)?"on":""}" data-ksh="${i}">${esc(x.name)}</button>`).join("")}</div>`:""}<div class="scroll"><table class="kt2">${sh.rows.map((r,ri)=>`<tr>${r.map(c=>ri===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>${sh.cut?`<small style="color:var(--mu)">Cədvəl qısaldılıb, tam versiya üçün faylı yükləyin.</small>`:""}`;}
- else body=(p.blocks||[]).map(b=>b.t==="p"?`<p>${esc(b.s)}</p>`:`<div class="scroll"><table class="kt2">${b.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`).join("");
- return `<div class="modal" id="kov"><div class="mb kmb"><div class="kmh"><b>${esc(f.name)}</b><button class="btn g" id="kx">Bağla</button></div><div class="kmbody">${body}</div></div></div>`}
-function kpanel(){const old=list(me,"kat");
- return `<div class="kmain"><div class="panel" style="margin-bottom:16px"><h3 style="margin:0 0 6px;display:flex;align-items:center">${ic("kat")}Kateqoriya imtahan nəticələri</h3><p style="margin:0;color:var(--mu)">Nəticələr şöbələr üzrə burada yerləşdirilir. Məsul şəxs Excel və ya Word faylını əlavə edir, bütün təlimçilər baxa və yükləyə bilər.</p></div><div class="kw">${KD.map(kdept).join("")}</div>
- ${old.length?`<div class="panel" style="margin-top:16px"><h3 style="margin-top:0">Əvvəlki qeydlər</h3>${old.map(e=>`<div class="row"><div><b>${esc(e.ad||"")}</b><br><small>${fd(e.d1)}</small>${e.q?`<div>${esc(e.q)}</div>`:""}</div><button class="x" data-kold="${esc(e.id)}" title="Sil">✕</button></div>`).join("")}</div>`:""}${kPrev?kmodal():""}</div>`}
 const DVN={dig:"Rəqəmsal şöbəsi",mis:"Məişət şöbəsi"};
 let DVS=[],dvView="home",dvq="",dvf="all",dvs="new",dvAll=false,dvForm=null,dvFile=null,dvPrev=null,dvBusy=false;
 const FX={pdf:["#ff453a","#c9150b","PDF"],docx:["#0a84ff","#0a47c9","DOC"],xlsx:["#30d158","#17923a","XLS"],pptx:["#ff9f0a","#e0560c","PPT"]};
@@ -412,7 +378,7 @@ function cab(){
   <div><button class="btn g" data-room>${ic("online")}Görüş otağı</button> <button class="btn g" data-chat>${ic("msg")}Mesajlar${unT()?` <span class="ub">${unT()}</span>`:""}</button> ${who===id||admin?`<button class="btn g" data-photo="${esc(id)}">Şəkli dəyiş</button> ${upPhoto(id)?`<button class="btn g" data-phdel="${esc(id)}">Şəkli sil</button> `:""}`:""}<button class="btn g" id="pinb">Parolu dəyiş</button> <button class="btn g" id="out">Çıxış</button></div></div>
   ${admin?`<div class="top"><button class="btn ${panel?"g":""}" id="pnl">${panel?"← Öz kabinetim":"İdarəetmə paneli"}</button> <button class="btn g" data-users>İstifadəçilər</button>${me!==who?` <span class="st on" style="margin-left:10px">Admin rejimi: ${esc(t[1])} kabinetini redaktə edirsiniz</span>`:""}</div>`:""}
   ${panel&&admin?`<div class="adx"><h2 class="ah">Nəzarət mərkəzi</h2>${roomBanner()+chatBanner()+adminView()}</div>`:`<div class="lay"><nav class="side">${S.map(x=>`<button class="tab ${x[0]===sec?"on":""}" data-tab="${x[0]}"><span>${ic(x[0])}${x[1]}</span><i>${x[0]==="ves"?DVS.length:list(id,x[0]).length}</i></button>`).join("")}<div class="sdiv"></div>${SR.map(x=>`<button class="tab sp ${x[0]}${sec===x[0]?" on":""}" data-tab="${x[0]}"><span>${ic(x[2])}${x[1]}</span><i>${bnum(x[0])}</i></button>`).join("")}<div class="sdiv"></div><button class="tab${sec==="settings"?" on":""}" data-tab="settings"><span>${ic("gear")}Tənzimləmələr</span></button></nav>
-  ${sec==="settings"?spanel():sec==="ves"?dvpanel():sec==="kat"?kpanel():sec==="vendor"?vpanel():sec==="rooms"||sec==="red"?rpanel(sec):PV?ipanel(PV):`<div class="panel"><h3 style="margin-top:0;display:flex;align-items:center">${ic(s[0])}${s[1]}</h3>
+  ${sec==="settings"?spanel():sec==="ves"?dvpanel():sec==="vendor"?vpanel():sec==="rooms"||sec==="red"?rpanel(sec):PV?ipanel(PV):`<div class="panel"><h3 style="margin-top:0;display:flex;align-items:center">${ic(s[0])}${s[1]}</h3>
   <div class="form"><div><label>${s[3]}</label><input id="f_ad" value="${esc(E?E.ad:"")}"></div><div><label>Başlama tarixi</label>${DS("f_d1",E&&E.d1)}</div><div><label>Bitmə tarixi (istəyə bağlı)</label>${DS("f_d2",E&&E.d2)}</div>
   <div class="w"><label>Qeyd / nəticə</label><textarea id="f_q" rows="2">${esc(E?E.q:"")}</textarea></div></div>
   ${EZ?ezmap():""}<button class="btn" id="add">${E?"Yadda saxla":"+ Əlavə et"}</button>${E?` <button class="btn g" id="cancel">Ləğv et</button>`:""}
@@ -487,12 +453,6 @@ $.addEventListener("click",async e=>{
   else if(el=g("data-dvdl")){dvdl(el.dataset.dvdl);}
   else if(el=g("data-dvdel")){const id=el.dataset.dvdel;ask("Bu dərs vəsaiti silinsin?",async()=>{const m=DVS.find(x=>x.id===id);DVS=DVS.filter(x=>x.id!==id);if(dvPrev&&dvPrev.id===id)dvPrev=null;render();try{if(db&&m){await db.doc("vesdocs/"+id).delete();for(let i=0;i<(m.n||1);i++)await db.doc("veschunks/"+id+"_"+i).delete();}}catch(err){toast("Silinmə zamanı xəta: "+((err&&err.message)||err));}});}
   else if(el=g("data-dvold")){const id=el.dataset.dvold,m2=me;ask("Bu qeyd silinsin?",()=>{const data={...(D(m2).data||{})};data.ves=list(m2,"ves").filter(x=>x.id!==id);save(m2,data);});}
-  else if(el=g("data-kview")){kPrev={id:el.dataset.kview,si:0};render();}
-  else if(e.target.id==="kx"||e.target.id==="kov"){kPrev=null;render();}
-  else if(el=g("data-ksh")){if(kPrev){kPrev.si=+el.dataset.ksh;render();}}
-  else if(el=g("data-kdl")){kdl(el.dataset.kdl);}
-  else if(el=g("data-kdel")){const id=el.dataset.kdel;ask("Bu fayl silinsin?",async()=>{const f=KF.find(x=>x.id===id);KF=KF.filter(x=>x.id!==id);render();try{if(db&&f){await db.doc("katfiles/"+id).delete();for(let i=0;i<(f.n||1);i++)await db.doc("katchunks/"+id+"_"+i).delete();}}catch(err){toast("Silinmə zamanı xəta: "+(err.message||err));}});}
-  else if(el=g("data-kold")){const id=el.dataset.kold,m2=me;ask("Bu qeyd silinsin?",()=>{const data={...(D(m2).data||{})};data.kat=list(m2,"kat").filter(x=>x.id!==id);save(m2,data);});}
   else if(el=g("data-vd")){vs={dept:el.dataset.vd,brand:el.dataset.vbr};ve=null;render();window.scrollTo({top:0,behavior:"smooth"});}
   else if(e.target.id==="vback"){vs=null;ve=null;render();}
   else if(e.target.id==="vcancel"){ve=null;render();}
@@ -540,7 +500,6 @@ $.addEventListener("paste",e=>{const t=e.target;if(!(dr&&t.dataset&&t.dataset.r!
 $.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.star!==undefined){const id=t.dataset.star,data={...(D(id).data||{})};data.status={...stt(id),stars:+t.value};save(id,data);}});
 $.addEventListener("input",e=>{if(e.target.id==="vol"){SET.vol=+e.target.value;saveSet();const v=document.getElementById("volv");if(v)v.textContent=SET.vol+"%";}});
 $.addEventListener("change",e=>{if(e.target.id==="vol")chime("msg");});
-$.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.kf){const f=t.files&&t.files[0];t.value="";kupload(t.dataset.kf,f);}});
 $.addEventListener("input",e=>{const t=e.target;if(t.id==="dvq"){dvq=t.value;dvAll=false;dvrefresh();}else if(t.id==="dv_t"&&dvForm)dvForm.t=t.value;else if(t.id==="dv_d"&&dvForm)dvForm.d=t.value;});
 $.addEventListener("change",e=>{const t=e.target;if(t.id==="dvs"){dvs=t.value;dvrefresh();}else if(t.id==="dv_f"){dvFile=(t.files&&t.files[0])||null;const sp=document.getElementById("dv_fn");if(sp)sp.textContent=dvFile?dvFile.name+" · "+dvsize(dvFile.size):"Fayl seçin (PDF, Word, Excel, PowerPoint)";}});
 $.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pin")document.getElementById("go").click();if(e.key==="Enter"&&e.target.id==="msg")sendMsg();
@@ -561,7 +520,6 @@ function startDb(){
     on("messages",s=>{MS=s.docs.map(d=>({id:d.id,...d.data()}));onMsgs();if(me)upd();});
     on("presence",s=>{s.docs.forEach(d=>{if(d.id!==who||!P[who])P[d.id]=(d.data()||{}).ts||0;});pres();});
     on("meetings",s=>{meets=s.docs.map(d=>({id:d.id,...d.data()}));if(view==="room"&&!["INPUT","TEXTAREA","SELECT"].includes((document.activeElement||{}).tagName))render();});
-    on("katfiles",s=>{KF=s.docs.map(d=>({id:d.id,...d.data()}));if(me&&view==="cab"&&sec==="kat")upd();});
     on("trainers",s=>{
       s.docs.forEach(d=>{docs[d.id]=d.data()||{data:{}};});
       if(!document.activeElement||!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)) render();
@@ -569,7 +527,7 @@ function startDb(){
   }
   on("vesdocs",s=>{DVS=s.docs.map(d=>({id:d.id,...d.data()}));if(me&&role==="student")upd();else if(me&&view==="cab"&&sec==="ves"&&!dvBusy)upd();});
 }
-function stopDb(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];db=null;BK=[];MS=[];meets=[];DVS=[];KF=[];docs={};}
+function stopDb(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];db=null;BK=[];MS=[];meets=[];DVS=[];docs={};}
 function endSession(){
   const done=()=>{stopDb();if(fbAuth)fbAuth.signOut().catch(()=>{});who=null;me=null;admin=false;role="";view="cab";panel=false;render();};
   if(who&&db&&role!=="student"){db.doc("presence/"+who).set({ts:0}).catch(()=>{}).then(done);}else done();
