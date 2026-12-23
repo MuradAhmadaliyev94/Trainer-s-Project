@@ -327,8 +327,14 @@ const isOn=id=>Date.now()-(P[id]||0)<75000;
 const st=id=>{const o=isOn(id);return `<span class="st ${o?"on":"off"}"><svg class="si" viewBox="0 0 10 10"><circle cx="5" cy="5" r="${o?4.5:3.6}" fill="${o?"currentColor":"none"}" stroke="currentColor" stroke-width="1.6"/></svg>${o?"Onlayn":"Offline"}</span>`};
 function setPres(v){if(!who||role==="student")return;P[who]=v;if(db)try{db.doc("presence/"+who).set({ts:v}).catch(()=>{});}catch(e){}}
 const loadRd=()=>{try{rd=JSON.parse(localStorage.getItem("rd_"+who)||"{}")}catch(e){rd={}}};
-const markRd=()=>{rd[peer]=Date.now();try{localStorage.setItem("rd_"+who,JSON.stringify(rd))}catch(e){}};
-const un=p=>MS.filter(m=>m.ts>(rd[p]||0)&&m.from!==who&&(p==="all"?m.to==="all":(m.from===p&&m.to===who))).length;
+// Read markers: per conversation, the newest message timestamp the trainer has seen. Kept in localStorage
+// and in the trainer's own Firestore doc (field rd), so they survive logout, other devices and clock skew.
+const rdOf=p=>Math.max(rd[p]||0,(((docs[who]||{}).rd)||{})[p]||0);
+const inThread=(m,p)=>p==="all"?m.to==="all":((m.from===who&&m.to===p)||(m.from===p&&m.to===who));
+const markRd=()=>{if(!who)return;const p=peer,v=MS.reduce((x,m)=>inThread(m,p)&&m.ts>x?m.ts:x,0),old=rdOf(p);if(v<=old){if((rd[p]||0)<old)rd[p]=old;return;}
+ rd[p]=v;try{localStorage.setItem("rd_"+who,JSON.stringify(rd))}catch(e){}
+ if(db&&role!=="student")db.doc("trainers/"+who).set({rd:{[p]:v}},{merge:true}).catch(()=>{});};
+const un=p=>MS.filter(m=>m.ts>rdOf(p)&&m.from!==who&&(p==="all"?m.to==="all":(m.from===p&&m.to===who))).length;
 const unT=()=>["all",...T.map(t=>t[0]).filter(i=>i!==who)].reduce((n,p)=>n+un(p),0);
 const tm=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,"0"),t=p(d.getHours())+":"+p(d.getMinutes());return d.toDateString()===new Date().toDateString()?t:p(d.getDate())+"."+p(d.getMonth()+1)+" "+t};
 const chatBanner=()=>`<div class="rb" data-chat style="background:linear-gradient(120deg,#0b0f1f,#9d174d)"><div><b>${ic("msg")}Mesajlar</b><br><small>Təlimçilərlə yazışın və kimin onlayn olduğunu görün</small></div><span class="btn">Aç →</span></div>`;
