@@ -371,3 +371,6 @@ input[type=range]{width:100%;accent-color:var(--ac);padding:0;background:none}
 .dvmt{display:flex;gap:12px;align-items:center}.dvmt b{display:block}.dvmt small{color:var(--mu)}.dvdesc{margin:0 0 10px;color:var(--mu)}
 .dvpdf{width:100%;height:60vh;border:0;border-radius:12px}.dvsl{padding:12px 14px;margin-bottom:10px;border-radius:14px;background:color-mix(in srgb,var(--tx) 5%,transparent)}.dvsl p{margin:4px 0}
 @media(max-width:700px){.dvr{flex-wrap:wrap}.dva{width:100%}}
+/* Super Admin overview: overall totals */
+.ovk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}.ovk>div{background:rgba(127,127,160,.1);border-radius:14px;padding:12px 14px}.ovk small{display:block;color:var(--mu);font-size:13px;margin-bottom:2px}.ovk b{font-size:22px}
+@media (max-width:600px){.ovk{grid-template-columns:1fr}}
